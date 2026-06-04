@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이진법 픽셀아트 만들기</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", Arial, sans-serif;
+      background: #f7f7fb;
+      color: #111;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .title-bar {
+      display: inline-block;
+      background: #4540a6;
+      color: #fff;
+      padding: 18px 32px;
+      font-size: 38px;
+      font-weight: 900;
+      border-radius: 4px;
+      line-height: 1.25;
+    }
+
+    .title-bar span {
+      color: #ffc400;
+    }
+
+    .theory {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      margin-bottom: 22px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.6;
+    }
+
+    .theory strong {
+      color: #4540a6;
+    }
+
+    .section {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .game-top {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .game-top h2 {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
+
+    .guide {
+      font-size: 20px;
+      font-weight: 700;
+      color: #555;
+    }
+
+    .game-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 34px;
+      align-items: start;
+    }
+
+    .panel-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .binary-grid,
+    .pixel-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      margin: 0 auto;
+      border: 3px solid #111;
+      background: #111;
+      gap: 2px;
+      width: min(440px, 90vw);
+      height: min(440px, 90vw);
+    }
+
+    .binary-cell {
+      border: none;
+      background: #fff;
+      color: #777;
+      font-size: 30px;
+      font-weight: 900;
+      text-align: center;
+      cursor: pointer;
+      font-family: "Malgun Gothic", Arial, sans-serif;
+    }
+
+    .binary-cell.one {
+      color: #111;
+      background: #fff8df;
+    }
+
+    .binary-cell:focus {
+      outline: 5px solid #ffc400;
+      outline-offset: -5px;
+    }
+
+    .pixel-cell {
+      background: #fff;
+    }
+
+    .pixel-cell.black {
+      background: #000;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 18px;
+      padding: 16px 28px;
+      font-size: 23px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #fff;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+    }
+
+    .btn-transform {
+      background: #ff8c00;
+    }
+
+    .btn-clear {
+      background: #6c757d;
+    }
+
+    .btn-random {
+      background: #4a90e2;
+    }
+
+    .btn-sample {
+      background: #20a36b;
+    }
+
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+
+    .message {
+      text-align: center;
+      min-height: 42px;
+      font-size: 24px;
+      font-weight: 900;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .game-area {
+        grid-template-columns: 1fr;
+      }
+
+      .title-bar {
+        font-size: 28px;
+      }
+
+      .binary-cell {
+        font-size: 24px;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <header>
+      <div class="title-bar">
+        <span>0</span>과 <span>1</span>로 픽셀아트 만들기
+      </div>
+    </header>
+
+    <section class="theory">
+      컴퓨터 그림은 작은 칸인 <strong>픽셀</strong>로 이루어져 있어요.<br>
+      이 게임에서는 <strong>0은 흰색</strong>, <strong>1은 검은색</strong>으로 바꾸어 그림을 표현해요.
+    </section>
+
+    <section class="section">
+      <div class="game-top">
+        <h2>이진수 칸에 0과 1을 넣어 보세요</h2>
+        <div class="guide">칸을 누르면 0과 1이 바뀌고, 오른쪽 그림도 바로 바뀌어요.</div>
+      </div>
+
+      <div class="game-area">
+        <div>
+          <div class="panel-title">이진수 입력</div>
+          <div class="binary-grid" id="binaryGrid"></div>
+        </div>
+
+        <div>
+          <div class="panel-title">픽셀아트 결과</div>
+          <div class="pixel-grid" id="pixelGrid"></div>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button class="btn btn-transform" onclick="transformToPixelArt()">변환하기</button>
+        <button class="btn btn-clear" onclick="clearGrid()">전체 지우기</button>
+        <button class="btn btn-sample" onclick="makeSample()">예시 그림</button>
+        <button class="btn btn-random" onclick="makeRandom()">랜덤 만들기</button>
+      </div>
+
+      <div class="message" id="message"></div>
+    </section>
+  </main>
+
+  <script>
+    const size = 8;
+    const totalCells = size * size;
+
+    let binaryValues = Array(totalCells).fill(0);
+    let pixelValues = Array(totalCells).fill(0);
+
+    const binaryGrid = document.getElementById("binaryGrid");
+    const pixelGrid = document.getElementById("pixelGrid");
+    const message = document.getElementById("message");
+
+    function renderBinaryGrid() {
+      binaryGrid.innerHTML = "";
+
+      binaryValues.forEach((value, index) => {
+        const cell = document.createElement("button");
+        cell.className = "binary-cell" + (value === 1 ? " one" : "");
+        cell.textContent = value;
+
+        cell.onclick = () => {
+          binaryValues[index] = binaryValues[index] === 0 ? 1 : 0;
+          pixelValues = [...binaryValues];
+          renderBinaryGrid();
+          renderPixelGrid();
+          message.textContent = "";
+        };
+
+        binaryGrid.appendChild(cell);
+      });
+    }
+
+    function renderPixelGrid() {
+      pixelGrid.innerHTML = "";
+
+      pixelValues.forEach((value) => {
+        const cell = document.createElement("div");
+        cell.className = "pixel-cell" + (value === 1 ? " black" : "");
+        pixelGrid.appendChild(cell);
+      });
+    }
+
+    function transformToPixelArt() {
+      pixelValues = [...binaryValues];
+      renderPixelGrid();
+
+      const blackCount = pixelValues.filter(value => value === 1).length;
+
+      if (blackCount === 0) {
+        message.textContent = "모든 칸이 0이라서 하얀 그림이 되었어요.";
+        message.style.color = "#777";
+      } else {
+        message.textContent = "완성! 1은 검은색 픽셀로 바뀌었어요.";
+        message.style.color = "#168a31";
+      }
+    }
+
+    function clearGrid() {
+      binaryValues = Array(totalCells).fill(0);
+      pixelValues = Array(totalCells).fill(0);
+
+      renderBinaryGrid();
+      renderPixelGrid();
+
+      message.textContent = "모든 칸을 0으로 지웠어요.";
+      message.style.color = "#777";
+    }
+
+    function makeRandom() {
+      binaryValues = binaryValues.map(() => Math.random() > 0.5 ? 1 : 0);
+      pixelValues = [...binaryValues];
+
+      renderBinaryGrid();
+      renderPixelGrid();
+
+      message.textContent = "랜덤 이진수 그림이 바로 만들어졌어요.";
+      message.style.color = "#4a90e2";
+    }
+
+    function makeSample() {
+      const sample = [
+        [0,0,1,1,1,1,0,0],
+        [0,1,0,0,0,0,1,0],
+        [1,0,1,0,0,1,0,1],
+        [1,0,0,0,0,0,0,1],
+        [1,0,1,0,0,1,0,1],
+        [1,0,0,1,1,0,0,1],
+        [0,1,0,0,0,0,1,0],
+        [0,0,1,1,1,1,0,0]
+      ];
+
+      binaryValues = sample.flat();
+      pixelValues = [...binaryValues];
+
+      renderBinaryGrid();
+      renderPixelGrid();
+
+      message.textContent = "예시 그림이 바로 나타났어요.";
+      message.style.color = "#4a90e2";
+    }
+
+    renderBinaryGrid();
+    renderPixelGrid();
+  </script>
+</body>
+</html>
